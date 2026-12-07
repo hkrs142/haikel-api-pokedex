@@ -7,10 +7,29 @@ const app = express()
 // indique sur quel port le serveur écoute les requêtes envoyées par les clients 
 const port = 3000
 
+const pokemons = [
+    {id: 1, nom: 'Bulbizarre', type: 'Plante'},
+    {id: 2, nom: 'Salamèche', type: 'Feu'},
+    {id: 3, nom: 'Carapuce', type: 'Eau'},
+    {id: 4, nom: 'Pikachu', type: 'Electrique'},
+    {id: 5, nom: 'Goupix', type: 'Feu'},
+]
+
 // définit la route get pour le chemin "/"
 app.get('/', (req, res) => {
     //renvoie une chaine de caratères "Hello, Express"
     res.send('Hello, Express')
+})
+
+//Renvoi la liste de pokemeons 
+app.get('/api/pokemons', (req, res) => {
+    res.json(pokemons)
+})
+
+app.get('/api/pokemons/:id', (req, res) => {
+    const id = Number(req.params.id)
+    const pokemon = pokemons.find(p => p.id === id)
+    res.json(pokemon)
 })
 
 // Demarre le seveur 
