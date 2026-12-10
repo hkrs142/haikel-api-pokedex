@@ -15,6 +15,7 @@ const pokemons = [
     {id: 5, nom: 'Goupix', type: 'Feu'},
 ]
 
+
 // définit la route get pour le chemin "/"
 app.get('/', (req, res) => {
     //renvoie une chaine de caratères "Hello, Express"
@@ -23,12 +24,27 @@ app.get('/', (req, res) => {
 
 //Renvoi la liste de pokemeons 
 app.get('/api/pokemons', (req, res) => {
+    const  type  = req.query.type
+
+    if (type) {
+        const resultat = pokemons.filter(p => p.type === type)
+        return res.json(resultat)
+    }
+
     res.json(pokemons)
 })
 
 app.get('/api/pokemons/:id', (req, res) => {
     const id = Number(req.params.id)
     const pokemon = pokemons.find(p => p.id === id)
+
+    if(Number.isNaN(id)) {
+        return res.status(400).json({ error: 'L\'ID doit être un nombre ' })
+    }
+
+    if (!pokemon) {
+        return res.status(404).json({ error: 'Pokemon non trouvé' })
+    }
     res.json(pokemon)
 })
 
@@ -37,3 +53,4 @@ app.listen(port, () => {
     console.log(`Serveur demarré sur le port http://localhost:${port}`)
 })
 
+ 
