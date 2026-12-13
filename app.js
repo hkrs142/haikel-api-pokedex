@@ -1,5 +1,6 @@
 const express = require('express')
 const { randomInt } = require('crypto')
+const morgan = require('morgan')
 
 // appel de la fonction express pour créer une instance de notre application 
 //la variable app represente notre serveur web
@@ -17,11 +18,20 @@ const pokemons = [
 ]
 
 
-app.use('/', (req, res, next) => {
-    console.log(`${req.method} ${req.url}`)
-   
+app.use(morgan('dev'))
+
+const verifierId = (req, res, next) => {
+    const id = Number(req.params.id)
+
+    if(Number.isNaN(id)) {
+        return res.status(400).json({ error: 'L\'ID doit être un nombre ' })
+    }
+
+    req.id = id
     next()
-})
+}
+
+
 
 // définit la route get pour le chemin "/"
 app.get('/', (req, res) => {
@@ -48,13 +58,11 @@ app.get('/api/pokemons/aleatoire', (req, res) => {
     res.json(pokemons[index])
 })
 
-app.get('/api/pokemons/:id', (req, res) => {
-    const id = Number(req.params.id)
-    const pokemon = pokemons.find(p => p.id === id)
+app.get('/api/pokemons/:id', verifierId, (req, res) => {
+  
+    const pokemon = pokemons.find(p => p.id === req.id)
 
-    if(Number.isNaN(id)) {
-        return res.status(400).json({ error: 'L\'ID doit être un nombre ' })
-    }
+
 
     if (!pokemon) {
         return res.status(404).json({ error: 'Pokemon non trouvé' })
@@ -62,9 +70,19 @@ app.get('/api/pokemons/:id', (req, res) => {
     res.json(pokemon)
 })
 
+//route de teste qui provoque volontaiement une erreur 
+app.get('/api/test-erreur', (req, res) => {
+    throw new Error('Erreur volontaire pour le test')
+} )
+
 app.use((req, res, next ) => {
 res.status(404).json({ message: "Ressource non trouvée" })
 
+})
+// gere toutes les erreurs survenues dans les routes
+app.use((err, req, res, next) => {
+    console.error(err)
+    res.status(500).json({ message: "Erreur interne du serveur" })
 })
 
 // Demarre le seveur 
