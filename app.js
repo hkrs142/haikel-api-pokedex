@@ -2,6 +2,12 @@ const express = require('express')
 const { randomInt } = require('crypto')
 const morgan = require('morgan')
 
+
+/*
+CRUD : Create, Read, Update, Delete
+
+*/
+
 // appel de la fonction express pour créer une instance de notre application 
 //la variable app represente notre serveur web
 const app = express()
@@ -19,6 +25,7 @@ const pokemons = [
 
 
 app.use(morgan('dev'))
+app.use(express.json())
 
 const verifierId = (req, res, next) => {
     const id = Number(req.params.id)
@@ -49,6 +56,30 @@ app.get('/api/pokemons', (req, res) => {
     }
 
     res.json(pokemons)
+})
+
+// Route test : affiche les donnée envoyées par le client 
+app.post('/api/pokemons', (req, res) => {
+    const nom = req.body.nom
+    const type = req.body.type
+
+            /*
+            nom = u ndefined=> !flase => true
+            */
+    if (!nom || !type) {
+         res.status(400).json({ message: 'Le nom et le type sont obligatoires' })
+    }
+
+    let idMax = 0
+    for (const pokemon of pokemons) {
+        if(pokemon.id > idMax) {
+            idMax = pokemon.id
+        }
+    }
+
+    const nouveauPokemon = {id: idMax + 1, nom: nom, type: type}
+    pokemons.push(nouveauPokemon)
+    res.status(201).json(nouveauPokemon)
 })
 
 // Renvoie un pokemon aléatoire
