@@ -101,6 +101,31 @@ app.get('/api/pokemons/:id', verifierId, (req, res) => {
     res.json(pokemon)
 })
 
+/* 
+PUT /api/pokemons/:id
+PATCH 
+*/
+//Modifie un pokemon existant
+app.put('/api/pokemons/:id', verifierId, (req, res) => {
+    const pokemon = pokemons.find(p => p.id === req.id)
+
+    if (!pokemon) {
+        return res.status(404).json({ error: 'Pokemon introuvable' })
+    }
+
+    const nom = req.body.nom
+    const type = req.body.type
+
+    if (!nom || !type) {
+        return res.status(400).json({ error: 'Le nom et le type sont obligatoires' })
+    }
+
+    pokemon.nom = nom
+    pokemon.type = type
+
+    res.json(pokemon)
+})
+
 //route de teste qui provoque volontaiement une erreur 
 app.get('/api/test-erreur', (req, res) => {
     throw new Error('Erreur volontaire pour le test')
